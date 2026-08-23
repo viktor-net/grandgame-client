@@ -1,20 +1,48 @@
-/** Каркас приложения: тёмная тема, панель инструментов и карта. */
+/**
+ * Полноэкранная раскладка: карта занимает всё окно вкладки,
+ * панели инструментов и информации — плавающие окна поверх карты.
+ */
 
-.app {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px;
+.layout {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   font-family: system-ui, sans-serif;
   color: #e8ecf1;
 }
 
+.map-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+/* --- Панель инструментов (плавающая) --- */
+
 .toolbar {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(26, 33, 44, 0.92);
+  backdrop-filter: blur(6px);
 }
 
 .toolbar button {
@@ -26,7 +54,7 @@
   cursor: pointer;
 }
 
-.toolbar button:hover {
+.toolbar button:hover:not(:disabled) {
   background: #2f66b3;
 }
 
@@ -36,14 +64,60 @@
 }
 
 .status {
-  margin-left: auto;
-  font-size: 14px;
+  font-size: 13px;
   color: #aab6c4;
 }
 
+/* --- Информационные окна слева (компактные, по содержимому) --- */
+
+.side-stack {
+  position: absolute;
+  top: 72px;
+  left: 14px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel {
+  min-width: 230px;
+  max-width: 340px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(26, 33, 44, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8894a4;
+}
+
+.tile-info {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #cfd7e2;
+}
+
+/* --- Всплывающие сообщения (поверх всего, по центру сверху) --- */
+
 .banner {
-  padding: 8px 12px;
-  border-radius: 8px;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(560px, 70vw);
+  padding: 8px 14px;
+  border-radius: 10px;
   font-size: 14px;
 }
 
@@ -57,6 +131,124 @@
   border: 1px solid #3d8b5f;
 }
 
-.hint {
+.hint,
+.muted {
   color: #8894a4;
+  font-size: 13px;
+}
+
+/* --- Цивилизации --- */
+
+.civ-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.civ-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #232d3b;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.civ-row:hover {
+  background: #2b3748;
+}
+
+.civ-row.active {
+  border-color: #3a7bd5;
+  background: #24344d;
+}
+
+.civ-name {
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #555f6e;
+}
+
+.badge-human {
+  background: #2f7d4f;
+}
+
+.badge-llm {
+  background: #6b4bb3;
+}
+
+.badge-script {
+  background: #4a6584;
+}
+
+.turn-mark {
+  margin-left: auto;
+  font-size: 11px;
+  color: #ffd43b;
+}
+
+/* --- Статистика юнита --- */
+
+.unit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.unit-table th {
+  text-align: left;
+  color: #8894a4;
+  font-weight: normal;
+  padding: 4px 0;
+}
+
+.unit-table td {
+  padding: 4px 0;
+  font-weight: 600;
+}
+
+/* --- Достижимые тайлы --- */
+
+.reach-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.reach-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #232d3b;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.reach-row:hover {
+  background: #2b3748;
+}
+
+.reach-row .cost {
+  color: #ffe066;
+  font-weight: 600;
 }

@@ -28,6 +28,13 @@ export interface CreateGameBody {
   civilizations: CivSeedBody[];
 }
 
+/** Краткое описание цивилизации для панелей клиента. */
+export interface GameCivDto {
+  id: string;
+  name: string;
+  control: 'human' | 'script' | 'llm';
+}
+
 /** Ответ на успешное создание игровой сессии. */
 export interface CreatedGameResponse {
   protocolVersion: string;
@@ -36,8 +43,8 @@ export interface CreatedGameResponse {
   gameId: string;
   /** Сид, фактически использованный при генерации карты. */
   seedUsed: number;
-  /** Идентификаторы цивилизаций в порядке хода. */
-  civilizationIds: string[];
+  /** Цивилизации в порядке хода. */
+  civilizations: GameCivDto[];
 }
 
 /** Юнит в проекции мира. */
@@ -45,6 +52,10 @@ export interface CivViewUnitDto {
   unitId: string;
   ownerCivId: string;
   unitClass: string;
+  /** Остаток очков движения в текущем ходу. */
+  currentMovePoints: number;
+  /** Максимальные очки движения за ход. */
+  maxMovePoints: number;
 }
 
 /** Тайл в проекции мира; unknown-тайлы с сервера не приходят вообще. */
@@ -57,6 +68,14 @@ export interface CivViewTileDto {
   unit: CivViewUnitDto | null;
 }
 
+/** Границы карты в осевых координатах: для белой обводки внешних рёбер и стабильного viewBox. */
+export interface AxialBounds {
+  minQ: number;
+  maxQ: number;
+  minR: number;
+  maxR: number;
+}
+
 /** Видимая проекция мира для цивилизации (CivView). */
 export interface CivViewResponse {
   protocolVersion: string;
@@ -64,6 +83,8 @@ export interface CivViewResponse {
   gameId: string;
   turnNumber: number;
   activeCivId: string;
+  /** Границы карты; не раскрывают содержимое тайлов. */
+  bounds: AxialBounds;
   tiles: CivViewTileDto[];
 }
 
